@@ -1,4 +1,4 @@
-/* Opening film, about 25 seconds: a red thread runs from north to south, wiping from one craft to the next,
+/* Opening film, about 28 seconds: mountains are brushed onto paper, then a dry brush wipes from one craft to the next, north to south,
    and the sounds of the crafts become the beat. Pictures in phim/ are taken from the game itself (tools/tranh.py).
    The website plays the same film, silent and looping. */
 window.LNFILM=(o)=>{
@@ -26,22 +26,21 @@ let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,br=Array.from({len
 const size=()=>{W=host.clientWidth;H=host.clientHeight;D=Math.min(2,devicePixelRatio||1);if(!W||!H)return;cv.width=W*D;cv.height=H*D;const p=W/H<.95;if(p!=port||!Object.keys(im).length){port=p;load()}};
 let ready=0;const load=()=>{ready=0;const m={};S.forEach(q=>{const i=new Image;i.onload=()=>{ready++};i.onerror=()=>{ready++;m[q[0]]=null};i.src=`${o.base||'phim/'}${q[0]}-${port?'doc':'ngang'}.webp`;m[q[0]]=i});im=m};
 function pic(q,t){const i=im[q[0]];if(!i?.naturalWidth){g.fillStyle='#e9cfa4';g.fillRect(0,0,W,H);return}const u=cl((t-q.at+.3)/(q.end-q.at+.9),0,1),z=RM?1.06:mix(q[1],q[2],u),k=Math.max(W/i.naturalWidth,H/i.naturalHeight)*z,w=i.naturalWidth*k,h=i.naturalHeight*k;g.drawImage(i,cl(W/2-w*q[3],W-w,0),cl(H*.5-h*q[4],H-h,0),w,h)}
-/* the thread hangs in a soft curve and carries the needle at its head */
-const ty=(x,t)=>H*(.66+.05*Math.sin(x/W*3.1+t*.55)+.018*Math.sin(x/W*9-t*1.3));
-function thread(x1,t,needle,a=1){g.globalAlpha=a;g.lineCap='round';for(const[w,c,d]of[[6,'#4a0f0a55',2.4],[4.2,'#a8231a',0],[1.5,'#e8695a',-1]]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let x=-20;x<=x1;x+=14)x==-20?g.moveTo(x,ty(x,t)+d):g.lineTo(x,ty(x,t)+d);g.stroke()}
- if(needle){const y=ty(x1,t),r=Math.atan2(ty(x1+9,t)-ty(x1-9,t),18);g.save();g.translate(x1,y);g.rotate(r);const L=cl(W*.2,74,150);g.fillStyle='#00000033';g.beginPath();g.moveTo(-6,3);g.quadraticCurveTo(L*.3,-1,L,5);g.quadraticCurveTo(L*.3,10,-6,7);g.fill();g.fillStyle='#8f9aa0';g.beginPath();g.moveTo(-9,0);g.quadraticCurveTo(-4,-5.5,12,-4.4);g.lineTo(L,0);g.lineTo(12,4.4);g.quadraticCurveTo(-4,5.5,-9,0);g.fill();g.fillStyle='#e9eef0';g.beginPath();g.moveTo(12,-3);g.lineTo(L,0);g.lineTo(12,-.4);g.fill();g.fillStyle='#4a2a24';g.beginPath();g.ellipse(4,0,6.5,1.7,0,0,TAU);g.fill();g.restore()}g.globalAlpha=1}
+/* the first picture: a sun and four ridges, each swept on by the brush */
+const RID=[['#c9d8c6',.6,.075,2.3,.4],['#9dbfae',.67,.085,3.1,2.1],['#6f9d8f',.75,.07,2.6,4.2],['#47756b',.84,.055,3.7,1.2]];
+function ridges(t){g.globalAlpha=RM?1:ease(cl((t-.3)/1.2,0,1));g.fillStyle='#fdf3cf';g.beginPath();g.arc(W*.74,H*.53,Math.min(W,H)*.075,0,TAU);g.fill();g.globalAlpha=1;
+ RID.forEach(([c,y,a,f,o],k)=>{const u=RM?1:ease(cl((t-.35-k*.75)/1.7,0,1));if(u<=0)return;g.save();g.clip(wipe(u)[0]);const top=x=>H*(y-a*(.5+.5*Math.sin(x*f*2+o))-a*.45*Math.sin(x*f*4.7+o*2));g.fillStyle=c;g.beginPath();g.moveTo(-9,H+9);for(let i=0;i<=60;i++)g.lineTo(W*i/60,top(i/60));g.lineTo(W+9,H+9);g.fill();
+  sd=31+k*7;g.lineCap='round';for(let i=0;i<26;i++){const x=rnd(),yy=top(x)+H*(.02+rnd()*.13),l=W*(.05+rnd()*.12);g.globalAlpha=.16;g.strokeStyle=i%2?'#fff6dd':'#24483f';g.lineWidth=5+rnd()*9;g.beginPath();g.moveTo(x*W-l,yy+4);g.quadraticCurveTo(x*W,yy-5,x*W+l,yy+3);g.stroke()}g.restore()})}
 function wipe(u){/* everything left of a dry-brush edge */const n=br.length,X=mix(-W*.25,W*1.3,u),p=new Path2D();p.moveTo(-9,-9);p.lineTo(X,-9);for(let i=0;i<=n;i++){const y=i/n*H,k=X-(y/H-.5)*W*.22+(br[i%n]-.5)*W*.13+Math.sin(i*.35)*W*.025;p.lineTo(k,y);p.lineTo(k-(i%3)*W*.012,y+H/n*.6)}p.lineTo(-9,H+9);p.closePath();return[p,X]}
-function paper(){g.fillStyle='#f4e6c6';g.fillRect(0,0,W,H);sd=5;for(let i=0;i<70;i++){g.globalAlpha=.16;g.strokeStyle=['#e2c98f','#fff6dd','#d9bd84'][i%3];g.lineWidth=8+rnd()*22;const x=rnd()*W,y=rnd()*H,l=60+rnd()*W*.4;g.beginPath();g.moveTo(x-l/2,y);g.quadraticCurveTo(x,y+rnd()*14-7,x+l/2,y+rnd()*10-5);g.stroke()}g.globalAlpha=1}
+function paper(){g.fillStyle='#f4e6c6';g.fillRect(0,0,W,H);g.lineCap='round';sd=5;for(let i=0;i<70;i++){g.globalAlpha=.16;g.strokeStyle=['#e2c98f','#fff6dd','#d9bd84'][i%3];g.lineWidth=8+rnd()*22;const x=rnd()*W,y=rnd()*H,l=60+rnd()*W*.4;g.beginPath();g.moveTo(x-l/2,y);g.quadraticCurveTo(x,y+rnd()*14-7,x+l/2,y+rnd()*10-5);g.stroke()}g.globalAlpha=1}
 function extra(q,t,dt){const k=q[7],u=t-q.at;if(RM)return;if(k=='fire'&&Math.random()<dt*26)bits.push({x:W*(.32+Math.random()*.36),y:H*(.62+Math.random()*.1),v:40+Math.random()*90,t:0,l:.8+Math.random()});
  if(k=='ring')q[6].forEach(([b],i)=>{const r=u-b*B;if(r>0&&r<1.5){g.strokeStyle='#ffe9a8';g.lineWidth=3;g.globalAlpha=(1-r/1.5)*.7;const x=W*(port?[.34,.64,.76,.6,.38,.26,.4]:[.4,.61,.73,.58,.42,.29,.4])[i],y=H*(port?[.42,.42,.52,.62,.62,.52,.5]:[.36,.36,.5,.64,.64,.5,.5])[i];g.beginPath();g.arc(x,y,12+r*Math.min(W,H)*.22,0,TAU);g.stroke();g.globalAlpha=1}})}
 function sparks(dt){bits=bits.filter(b=>(b.t+=dt)<b.l);for(const b of bits){b.y-=b.v*dt;b.x+=Math.sin(b.t*6+b.v)*18*dt;g.globalAlpha=cl(1-b.t/b.l,0,1);g.fillStyle=b.v>80?'#ffd66e':'#ff9a3c';g.beginPath();g.arc(b.x,b.y,1.6+b.v*.016,0,TAU);g.fill()}g.globalAlpha=1}
 function step(now){if(dead)return;raf=requestAnimationFrame(step);if(document.hidden||o.hold?.()){last=now;return}const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!W)return size();
  const wait=ready<S.length&&T+dt>=(o.loop?0:S[0].at-.2);if(wait){o.wait=(o.wait||0)+dt;if(o.wait>6&&!o.loop)return stop()}else T+=dt;
  g.setTransform(D,0,0,D,0,0);let n=-1;for(let i=0;i<S.length;i++)if(T>=S[i].at-(i||!o.loop?WIPE*.45:0))n=i;const q=S[n],u=q?cl((T-q.at+WIPE*.45)/WIPE,0,1):0;
- if(n<0)paper();else{if(u<1){n?pic(S[n-1],T):o.loop?pic(S[S.length-1],S[S.length-1].end):paper();if(RM){g.globalAlpha=u;pic(q,T);g.globalAlpha=1}else{const[p,X]=wipe(ease(u));g.save();g.clip(p);pic(q,T);g.restore();thread(W+20,T,0,.95)}}else{pic(q,T);extra(q,T,dt)}sparks(dt)}
- /* thread and needle: drawn in once, then always there */
- if(!RM||n<0){const intro=o.loop?1:ease(cl((T-.35)/(S[0].at-.6),0,1));if(n<0)thread(mix(-160,W*1.15,intro),T,1);else if(u>=1)thread(W+20,T,0,.95)}
- if(n==S.length-1&&!o.loop){g.globalAlpha=cl((T-q.at-.2)/1.1,0,.52);g.fillStyle='#141a26';g.fillRect(0,0,W,H);g.globalAlpha=1;thread(W+20,T,0,1)}
+ if(n<0){paper();ridges(T)}else{if(u<1){n?pic(S[n-1],T):o.loop?pic(S[S.length-1],S[S.length-1].end):(paper(),ridges(T));if(RM){g.globalAlpha=u;pic(q,T);g.globalAlpha=1}else{const[p,X]=wipe(ease(u));g.save();g.clip(p);pic(q,T);g.restore()}}else{pic(q,T);extra(q,T,dt)}sparks(dt)}
+ if(n==S.length-1&&!o.loop){g.globalAlpha=cl((T-q.at-.2)/1.1,0,.52);g.fillStyle='#141a26';g.fillRect(0,0,W,H);g.globalAlpha=1}
  /* sounds: each one once */
  if(o.snd)for(let i=0,c=0;i<S.length;i++)for(const[b,f]of S[i][6]){if(c>=fired&&T>=S[i].at+b*B){fired=c+1;f()}c++}
  if(n!=capI){capI=n;o.scene?.(n,q?.[7]=='title')}o.tick?.(T,END);
