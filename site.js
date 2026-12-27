@@ -8,8 +8,8 @@ let snd;const sound=()=>snd??=(async()=>{const l=document.documentElement.lang;a
 /* phim nền trang chủ, không tiếng, tự dừng khi cuộn qua */
 const H=$('phim');if(H){let see=true,busy=false;new IntersectionObserver(e=>{see=e[0].isIntersecting}).observe(H);js('film.js').then(()=>LNFILM({host:H,base:UP+'phim/',loop:true,hold:()=>!see||busy}));
  $('xemphim').onclick=()=>rap($('xemphim'),H,'film.js',v=>busy=v)}
-/* xem phim mở đầu của bản 1.1 ở trang Cập nhật */
-const F11=$('phim11');if(F11)F11.onclick=()=>rap(F11,F11,'film-1.1.js',()=>{});
+/* xem phim mở đầu ở trang Cập nhật */
+const F11=$('phim11');if(F11)F11.onclick=()=>rap(F11,F11,'film.js',()=>{});
 async function rap(nut,H,src,busy){{const s=sound();await js(src);const L=await s;busy(true);const r=document.createElement('div');r.id='rap';r.innerHTML='<p></p><button></button>';const[p,x]=r.children;p.textContent=H.dataset.ten;x.textContent=H.dataset.bo;document.body.append(r);document.body.style.overflow='hidden';L.hush(false);L.audio();const f=LNFILM({host:r,base:UP+'phim/',snd:L,scene:(n,t)=>p.classList.toggle('on',!!t),end:()=>{f.kill();r.remove();document.body.style.overflow='';busy(false);nut.focus()}});x.onclick=()=>f.stop();x.focus();r.onkeydown=e=>e.key=='Escape'&&f.stop()}}
 /* chiếc chiêng gõ được */
 const B=$('gong');if(B){const c=B.firstChild,g=c.getContext('2d'),T=Math.PI*2;let W=[],on=false,last=0,sh=0;const ve=()=>{g.clearRect(0,0,900,900);const x=450+Math.sin(performance.now()*.05)*sh*5,y=450,r=300;for(const w of W){g.strokeStyle='#ffe08a';g.lineWidth=6;g.globalAlpha=1-w/1.5;g.beginPath();g.arc(450,450,r+w*95,0,T);g.stroke()}g.globalAlpha=1;const e=(a,k)=>{g.fillStyle=k;g.beginPath();g.arc(x,y,a,0,T);g.fill()};e(r,'#7a4f18');e(r*.965,'#c8923a');const q=g.createRadialGradient(x-r*.3,y-r*.35,10,x,y,r);q.addColorStop(0,'#f3d487');q.addColorStop(.45,'#d09b41');q.addColorStop(1,'#93641d');e(r*.88,q);for(let i=1;i<6;i++){g.strokeStyle=i%2?'#fff0c0':'#5d3d14';g.globalAlpha=.2;g.lineWidth=4;g.beginPath();g.arc(x,y,r*(.14+i*.13),0,T);g.stroke()}g.globalAlpha=1;g.strokeStyle='#6d4715';g.lineWidth=9;g.beginPath();g.arc(x,y,r*.885,0,T);g.stroke()};
